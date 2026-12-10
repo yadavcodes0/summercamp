@@ -7,13 +7,13 @@ import 'package:gal/gal.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:summer_camp/providers/child_provider.dart';
 import 'package:summer_camp/providers/language_provider.dart';
 import 'package:summer_camp/screens/home_screen.dart';
 import 'package:summer_camp/services/file_saver.dart';
+import 'package:summer_camp/widgets/entry_pass_card.dart';
 
 class RegistrationSuccessScreen extends StatefulWidget {
   const RegistrationSuccessScreen({super.key});
@@ -53,7 +53,7 @@ class _RegistrationSuccessScreenState extends State<RegistrationSuccessScreen>
   }
 
   Future<void> _shareQr(String childId) async {
-    final imageBytes = await _screenshotController.capture();
+    final imageBytes = await _screenshotController.capture(pixelRatio: 3.0);
     if (imageBytes == null) return;
 
     if (kIsWeb) {
@@ -80,7 +80,9 @@ class _RegistrationSuccessScreenState extends State<RegistrationSuccessScreen>
   }
 
   Future<void> _saveToGallery(String childId) async {
-    final Uint8List? imageBytes = await _screenshotController.capture();
+    final Uint8List? imageBytes = await _screenshotController.capture(
+      pixelRatio: 3.0,
+    );
     if (imageBytes == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -204,98 +206,15 @@ class _RegistrationSuccessScreenState extends State<RegistrationSuccessScreen>
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              // Child Info
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFEEE6DF)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _InfoRow(label: lang.t('child_name_label'), value: child.childName),
-                    const Divider(height: 20, color: Color(0xFFF0EBE6)),
-                    _InfoRow(label: lang.t('workshop_id'), value: child.childId),
-                    const Divider(height: 20, color: Color(0xFFF0EBE6)),
-                    _InfoRow(label: lang.t('age_label'), value: '${child.age} ${lang.t('years')}'),
-                    const Divider(height: 20, color: Color(0xFFF0EBE6)),
-                    _InfoRow(label: lang.t('parent_label'), value: child.parentName),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // QR Code
+              // Entry Pass Card (captured for Save & Share)
               Screenshot(
                 controller: _screenshotController,
-                child: Container(
-                  padding: const EdgeInsets.all(28),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFFEEE6DF)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFf97b06).withOpacity(0.12),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      QrImageView(
-                        data: child.childId,
-                        version: QrVersions.auto,
-                        size: 220,
-                        eyeStyle: const QrEyeStyle(
-                          eyeShape: QrEyeShape.square,
-                          color: Color(0xFF1A1A1A),
-                        ),
-                        dataModuleStyle: const QrDataModuleStyle(
-                          dataModuleShape: QrDataModuleShape.square,
-                          color: Color(0xFF1A1A1A),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFf97b06).withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          child.childId,
-                          style: GoogleFonts.splineSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFFf97b06),
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                child: EntryPassCard(child: child),
               ),
 
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
 
               // Download Button
               _PremiumButton(
@@ -393,36 +312,6 @@ class _PremiumButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-  const _InfoRow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.splineSans(
-            fontSize: 13,
-            color: const Color(0xFF888888),
-          ),
-        ),
-        Text(
-          value,
-          style: GoogleFonts.splineSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF1A1A1A),
-          ),
-        ),
-      ],
     );
   }
 }

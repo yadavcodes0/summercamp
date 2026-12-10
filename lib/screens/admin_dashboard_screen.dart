@@ -196,7 +196,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Ticker
                               const SizedBox(height: 40),
 
                               // Actions Header
-                              Text("Quick Actions", style: GoogleFonts.splineSans(fontSize: 20, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B))),
+                              Text(lang.t('quick_actions'), style: GoogleFonts.splineSans(fontSize: 20, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B))),
                               const SizedBox(height: 16),
 
                               // Actions
@@ -224,7 +224,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Ticker
                               const SizedBox(height: 40),
 
                               // Recent Scans Section
-                              Text("Your Recent Scans", style: GoogleFonts.splineSans(fontSize: 20, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B))),
+                              Text(lang.t('recent_scans'), style: GoogleFonts.splineSans(fontSize: 20, fontWeight: FontWeight.w700, color: const Color(0xFF1E293B))),
                               const SizedBox(height: 16),
                               
                               Consumer<VolunteerProvider>(
@@ -311,7 +311,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Ticker
                                                     Container(
                                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                                       decoration: BoxDecoration(color: const Color(0xFF81C784).withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20)),
-                                                      child: Text('Entered', style: GoogleFonts.splineSans(fontSize: 11, fontWeight: FontWeight.w700, color: const Color(0xFF2E7D32))),
+                                                      child: Text(lang.t('entered_badge'), style: GoogleFonts.splineSans(fontSize: 11, fontWeight: FontWeight.w700, color: const Color(0xFF2E7D32))),
                                                     ),
                                                     const SizedBox(height: 6),
                                                     Text(timeStr, style: GoogleFonts.splineSans(fontSize: 11, color: const Color(0xFF94A3B8))),

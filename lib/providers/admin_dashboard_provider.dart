@@ -5,7 +5,12 @@ import 'package:summer_camp/models/child_model.dart';
 import 'package:summer_camp/services/admin_dashboard_service.dart';
 
 class AdminDashboardProvider extends ChangeNotifier {
-  final _service = AdminDashboardService();
+  final AdminDashboardService? _injectedService;
+  late final AdminDashboardService _service =
+      _injectedService ?? AdminDashboardService();
+
+  AdminDashboardProvider({AdminDashboardService? service})
+      : _injectedService = service;
 
   bool _isLoading = false;
   bool _isLive = false;
@@ -128,6 +133,20 @@ class AdminDashboardProvider extends ChangeNotifier {
     _recentEntries = entered.take(10).toList();
 
     notifyListeners();
+  }
+
+  /// Seeds sample/test data in memory without connecting to Supabase streams.
+  @visibleForTesting
+  void setTestData({
+    required List<ChildModel> children,
+    List<Map<String, dynamic>> volunteers = const [],
+    bool isLive = true,
+  }) {
+    _children = children;
+    _volunteers = volunteers;
+    _isLive = isLive;
+    _error = null;
+    _updateDerivedData();
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:summer_camp/config/workshop_constants.dart';
 import 'package:summer_camp/providers/child_provider.dart';
 import 'package:summer_camp/providers/language_provider.dart';
 
@@ -247,48 +248,13 @@ class _BandColourBadge extends StatelessWidget {
   final int age;
   const _BandColourBadge({required this.age});
 
-  static const _groups = [
-    (min: 5, max: 7, color: Color(0xFFE91E8C), name: 'Pink', label: '5–7 yrs'),
-    (min: 8, max: 10, color: Color(0xFFE53935), name: 'Red', label: '8–10 yrs'),
-    (
-      min: 11,
-      max: 16,
-      color: Color(0xFF43A047),
-      name: 'Green',
-      label: '11–16 yrs',
-    ),
-    (
-      min: 17,
-      max: 21,
-      color: Color(0xFFFDD835),
-      name: 'Yellow',
-      label: '17–21 yrs',
-    ),
-    (
-      min: 22,
-      max: 25,
-      color: Color(0xFF1E88E5),
-      name: 'Blue',
-      label: '22–25 yrs',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final group = _groups.firstWhere(
-      (g) => age >= g.min && age <= g.max,
-      orElse: () => (
-        min: 0,
-        max: 0,
-        color: const Color(0xFF888888),
-        name: 'N/A',
-        label: '',
-      ),
-    );
+    final group = WorkshopConstants.ageGroupFor(age);
 
-    final bandColor = group.color;
-    final bandName = group.name;
-    final bandLabel = group.label;
+    final bandColor = group?.color ?? const Color(0xFF888888);
+    final bandName = group?.bandName ?? 'N/A';
+    final bandLabel = group != null ? '${group.label} yrs' : '';
     final textColor = bandName == 'Yellow'
         ? const Color(0xFF333333)
         : Colors.white;

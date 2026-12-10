@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:summer_camp/config/workshop_constants.dart';
 import 'package:summer_camp/providers/child_provider.dart';
 import 'package:summer_camp/providers/language_provider.dart';
 import 'package:summer_camp/screens/registration_success_screen.dart';
@@ -22,15 +23,6 @@ class _RegistrationScreenState extends State<RegistrationScreen>
   final _addressCtrl = TextEditingController();
   String _gender = 'Male';
   String? _branchName;
-
-  final List<String> _branches = [
-    'Inderlok',
-    'Tri Nagar',
-    'Ashok Vihar',
-    'Lawrence Road',
-    'Nehru Nagar',
-    'Azad Colony',
-  ];
 
   late AnimationController _anim;
   late Animation<double> _fadeAnim;
@@ -197,7 +189,9 @@ class _RegistrationScreenState extends State<RegistrationScreen>
                         return lang.t('required');
                       }
                       final n = int.tryParse(v.trim());
-                      if (n == null || n < 5 || n > 25) {
+                      if (n == null ||
+                          n < WorkshopConstants.minChildAge ||
+                          n > WorkshopConstants.maxChildAge) {
                         return lang.t('valid_age');
                       }
                       return null;
@@ -228,7 +222,7 @@ class _RegistrationScreenState extends State<RegistrationScreen>
                         size: 20,
                       ),
                     ),
-                    items: _branches
+                    items: WorkshopConstants.branches
                         .map((b) => DropdownMenuItem(value: b, child: Text(lang.t('branch_$b'))))
                         .toList(),
                     onChanged: (v) => setState(() => _branchName = v),

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:summer_camp/models/child_model.dart';
 import 'package:summer_camp/providers/child_provider.dart';
 import 'package:summer_camp/providers/language_provider.dart';
+import 'package:summer_camp/widgets/entry_pass_card.dart';
 
 class ChildrenListScreen extends StatelessWidget {
   const ChildrenListScreen({super.key});
@@ -99,26 +99,53 @@ class _QrBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, -4))]),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: 20), decoration: BoxDecoration(color: const Color(0xFFDDDDDD), borderRadius: BorderRadius.circular(2))),
-        Text(child.childName, style: GoogleFonts.splineSans(fontSize: 22, fontWeight: FontWeight.w700, color: const Color(0xFF1A1A1A))),
-        const SizedBox(height: 6),
-        Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFf97b06).withOpacity(0.08), borderRadius: BorderRadius.circular(6)),
-          child: Text(child.childId, style: GoogleFonts.splineSans(fontSize: 14, fontWeight: FontWeight.w500, color: const Color(0xFFf97b06), letterSpacing: 1.5))),
-        const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFEEE6DF)), boxShadow: [BoxShadow(color: const Color(0xFFf97b06).withOpacity(0.08), blurRadius: 16, offset: const Offset(0, 6))]),
-          child: QrImageView(data: child.childId, version: QrVersions.auto, size: 220, eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF1A1A1A)), dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: Color(0xFF1A1A1A))),
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, -4))],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDDDDDD),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            EntryPassCard(child: child, outerBackgroundColor: Colors.white),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: child.entryStatus
+                    ? const Color(0xFF43A047).withOpacity(0.1)
+                    : const Color(0xFFF5F5F5),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                child.entryStatus
+                    ? '✅ ${lang.t('already_entered')}'
+                    : '⏳ ${lang.t('not_entered')}',
+                style: GoogleFonts.splineSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: child.entryStatus
+                      ? const Color(0xFF43A047)
+                      : const Color(0xFF888888),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
         ),
-        const SizedBox(height: 18),
-        Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), decoration: BoxDecoration(color: child.entryStatus ? const Color(0xFF43A047).withOpacity(0.1) : const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(20)),
-          child: Text(child.entryStatus ? '✅ ${lang.t('already_entered')}' : '⏳ ${lang.t('not_entered')}', style: GoogleFonts.splineSans(fontSize: 13, fontWeight: FontWeight.w600, color: child.entryStatus ? const Color(0xFF43A047) : const Color(0xFF888888)))),
-        const SizedBox(height: 24),
-      ]),
+      ),
     );
   }
 }

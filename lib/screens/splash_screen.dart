@@ -272,7 +272,7 @@ class _SplashScreenState extends State<SplashScreen>
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
-                                      'Sant Nirankari Satsang Bhawan, Inderlok',
+                                      'Sant Nirankari Satsang Bhawan, Shalimar Bagh',
                                       textAlign: TextAlign.center,
                                       style: GoogleFonts.splineSans(fontSize: 12, color: Colors.white.withOpacity(0.7), letterSpacing: 0.5, fontWeight: FontWeight.w400),
                                     ),

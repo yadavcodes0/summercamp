@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:summer_camp/config/workshop_constants.dart';
 import 'package:summer_camp/providers/language_provider.dart';
 import 'package:summer_camp/providers/volunteer_provider.dart';
 
@@ -21,15 +22,6 @@ class _VolunteerSignupScreenState extends State<VolunteerSignupScreen> {
   // New field
   String _gender = 'Male';
   String? _branchName;
-
-  final List<String> _branches = [
-    'Inderlok',
-    'Tri Nagar',
-    'Ashok Vihar',
-    'Lawrence Road',
-    'Nehru Nagar',
-    'Azad Colony',
-  ];
 
   @override
   void dispose() {
@@ -182,20 +174,20 @@ class _VolunteerSignupScreenState extends State<VolunteerSignupScreen> {
               ),
               const SizedBox(height: 18),
 
-              _SectionLabel('Branch Name'),
+              _SectionLabel(lang.t('branch_name')),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: _branchName,
                 decoration: InputDecoration(
-                  labelText: 'Select Branch',
+                  labelText: lang.t('select_branch'),
                   prefixIcon: const Icon(
                     Icons.business_outlined,
                     color: Color(0xFF43A047),
                     size: 20,
                   ),
                 ),
-                items: _branches
-                    .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                items: WorkshopConstants.branches
+                    .map((b) => DropdownMenuItem(value: b, child: Text(lang.t('branch_$b'))))
                     .toList(),
                 onChanged: (v) => setState(() => _branchName = v),
                 validator: (v) => v == null ? lang.t('required') : null,

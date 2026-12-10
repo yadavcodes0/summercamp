@@ -5,6 +5,7 @@ import 'package:summer_camp/providers/language_provider.dart';
 import 'package:summer_camp/providers/volunteer_provider.dart';
 import 'package:summer_camp/screens/admin_dashboard_screen.dart';
 import 'package:summer_camp/screens/admin_login_screen.dart';
+import 'package:summer_camp/screens/event_details_screen.dart';
 import 'package:summer_camp/screens/parent_access_screen.dart';
 import 'package:summer_camp/screens/registration_screen.dart';
 
@@ -113,39 +114,43 @@ class _HomeScreenState extends State<HomeScreen>
                             ),
                           ),
                           const SizedBox(width: 14),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                lang.t('kids_workshop'),
-                                style: GoogleFonts.splineSans(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF1A1A1A),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  lang.t('kids_workshop'),
+                                  style: GoogleFonts.splineSans(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFF1A1A1A),
+                                  ),
                                 ),
-                              ),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.location_on_rounded,
-                                    size: 12,
-                                    color: const Color(
-                                      0xFFf97b06,
-                                    ).withOpacity(0.7),
-                                  ),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    lang.t('location'),
-                                    style: GoogleFonts.splineSans(
-                                      fontSize: 11,
-                                      color: const Color(0xFF888888),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.location_on_rounded,
+                                      size: 12,
+                                      color: const Color(
+                                        0xFFf97b06,
+                                      ).withOpacity(0.7),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                    const SizedBox(width: 3),
+                                    Flexible(
+                                      child: Text(
+                                        lang.t('location'),
+                                        style: GoogleFonts.splineSans(
+                                          fontSize: 11,
+                                          color: const Color(0xFF888888),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           Material(
                             color: Colors.transparent,
                             child: InkWell(
@@ -219,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen>
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(20),
                           child: Image.asset(
-                            'assets/images/banner.png',
+                            'assets/images/banner3.png',
                             width: double.infinity,
                             fit: BoxFit.cover,
                             frameBuilder:
@@ -275,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 ),
                                 child: const Center(
                                   child: Text(
-                                    'Banner Image Missing\nPlease add banner.jpg to assets/images/',
+                                    'Banner Image Missing\nPlease add banner3.png to assets/images/',
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
@@ -318,6 +323,19 @@ class _HomeScreenState extends State<HomeScreen>
                       3,
                       Column(
                         children: [
+                          _ActionCard(
+                            icon: '📅',
+                            title: lang.t('event_details'),
+                            subtitle: lang.t('event_details_subtitle'),
+                            color: const Color(0xFF00897B),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const EventDetailsScreen(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
                           _ActionCard(
                             icon: '📝',
                             title: lang.t('register_child'),

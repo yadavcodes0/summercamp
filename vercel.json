@@ -1,7 +1,5 @@
 {
   "version": 2,
-  "public": true,
-  "name": "summer-camp-2026",
   "buildCommand": null,
   "outputDirectory": "build/web",
   "rewrites": [

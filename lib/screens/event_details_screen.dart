@@ -212,6 +212,13 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                         label: lang.t('event_age_label'),
                         value: lang.t('event_age_value'),
                       ),
+                      const Divider(height: 22, color: Color(0xFFF0EBE6)),
+                      _DetailRow(
+                        icon: Icons.diversity_3_rounded,
+                        color: const Color(0xFFE91E8C),
+                        label: lang.t('event_open_invite_label'),
+                        value: lang.t('event_open_invite_value'),
+                      ),
                     ],
                   ),
                 ),

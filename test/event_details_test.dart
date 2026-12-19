@@ -48,6 +48,12 @@ void main() {
         find.text('Sant Nirankari Satsang Bhawan, Shalimar Bagh, Delhi'),
         findsOneWidget,
       );
+      expect(
+        find.text(
+          'Children of friends & relatives are also warmly welcome to participate!',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Writing'), findsOneWidget);
       expect(find.text('Colouring'), findsOneWidget);
       expect(find.text('Drawing'), findsOneWidget);

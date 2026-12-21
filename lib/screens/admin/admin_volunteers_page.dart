@@ -15,22 +15,35 @@ class AdminVolunteersPage extends StatefulWidget {
 class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
   String _searchQuery = '';
   String _branchFilter = 'All Branches';
+  String _dutyFilter = 'All';
 
   List<Map<String, dynamic>> _filter(List<Map<String, dynamic>> volunteers) {
     final q = _searchQuery.trim().toLowerCase();
-    return volunteers.where((v) {
+    final list = volunteers.where((v) {
       final name = (v['full_name'] ?? '').toString().toLowerCase();
       final phone = (v['phone_number'] ?? '').toString().toLowerCase();
       final email = (v['email_address'] ?? '').toString().toLowerCase();
       final branch = (v['branch_name'] ?? '').toString();
+      final onDuty = v['is_on_duty'] == true;
 
       final matchesSearch =
           q.isEmpty || name.contains(q) || phone.contains(q) || email.contains(q);
       final matchesBranch =
           _branchFilter == 'All Branches' || branch == _branchFilter;
+      final matchesDuty = _dutyFilter == 'All' ||
+          (_dutyFilter == 'On Gate' && onDuty) ||
+          (_dutyFilter == 'Offline' && !onDuty);
 
-      return matchesSearch && matchesBranch;
+      return matchesSearch && matchesBranch && matchesDuty;
     }).toList();
+
+    // Show On Gate volunteers first.
+    list.sort((a, b) {
+      final aOn = a['is_on_duty'] == true ? 0 : 1;
+      final bOn = b['is_on_duty'] == true ? 0 : 1;
+      return aOn.compareTo(bOn);
+    });
+    return list;
   }
 
   /// Counts how many children were marked by a given volunteer phone.
@@ -39,6 +52,14 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
     return provider.children
         .where((c) => c.markedByVolunteerPhone == phone)
         .length;
+  }
+
+  DateTime? _parseTimestamp(Object? raw) {
+    if (raw is DateTime) return raw;
+    if (raw is String && raw.isNotEmpty) {
+      return DateTime.tryParse(raw)?.toLocal();
+    }
+    return null;
   }
 
   @override
@@ -50,16 +71,14 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
         provider: provider,
         title: 'Sewadal / Volunteer Directory',
         description:
-            'Dhan Nirankar Ji! Start live tracking to view registered Bhawan volunteers, Satsang branches, and entries marked.',
+            'Dhan Nirankar Ji! Start live tracking to view registered Bhawan volunteers, Satsang branches, and gate duty status.',
       );
     }
 
     final filtered = _filter(provider.volunteers);
     final totalVolunteers = provider.volunteers.length;
-    final activeCount = provider.volunteers.where((v) {
-      final phone = v['phone_number'] as String?;
-      return _getEntryCount(provider, phone) > 0;
-    }).length;
+    final onGateCount =
+        provider.volunteers.where((v) => v['is_on_duty'] == true).length;
     final totalEntriesMarked = provider.volunteers.fold<int>(0, (sum, v) {
       final phone = v['phone_number'] as String?;
       return sum + _getEntryCount(provider, phone);
@@ -96,12 +115,13 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
                     width: itemWidth,
                     child: AdminKpiCard(
                       title: 'Serving at Entry Gate',
-                      value: '$activeCount',
+                      value: '$onGateCount',
                       caption: totalVolunteers > 0
-                          ? '${((activeCount / totalVolunteers) * 100).round()}%'
+                          ? '${((onGateCount / totalVolunteers) * 100).round()}%'
                           : '0%',
-                      icon: Icons.qr_code_scanner_rounded,
+                      icon: Icons.sensors_rounded,
                       color: AdminColors.success,
+                      highlighted: onGateCount > 0,
                     ),
                   ),
                   SizedBox(
@@ -111,7 +131,6 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
                       value: '$totalEntriesMarked',
                       icon: Icons.verified_user_rounded,
                       color: AdminColors.accent,
-                      highlighted: true,
                     ),
                   ),
                 ],
@@ -130,7 +149,7 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 SizedBox(
-                  width: 320,
+                  width: 300,
                   height: 44,
                   child: TextField(
                     onChanged: (v) => setState(() => _searchQuery = v),
@@ -163,6 +182,12 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                   ),
+                ),
+                AdminFilterDropdown(
+                  value: _dutyFilter,
+                  items: const ['All', 'On Gate', 'Offline'],
+                  icon: Icons.sensors_rounded,
+                  onChanged: (v) => setState(() => _dutyFilter = v!),
                 ),
                 AdminFilterDropdown(
                   value: _branchFilter,
@@ -213,15 +238,16 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
                       headingRowColor: WidgetStateProperty.all(AdminColors.bg),
                       dataRowMinHeight: 54,
                       dataRowMaxHeight: 58,
-                      columnSpacing: 22,
+                      columnSpacing: 20,
                       columns: [
                         _col('Sewadar / Volunteer'),
-                        _col('Age'),
-                        _col('Gender'),
+                        _col('Gate Status'),
+                        _col('Last Active'),
                         _col('Satsang Branch'),
                         _col('Phone'),
+                        _col('Age'),
+                        _col('Gender'),
                         _col('Email'),
-                        _col('Address'),
                         _col('Entries Marked'),
                       ],
                       rows: filtered.map((v) {
@@ -232,6 +258,8 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
                             : '?';
                         final phone = v['phone_number'] as String?;
                         final branch = v['branch_name'] as String?;
+                        final onDuty = v['is_on_duty'] == true;
+                        final lastActive = _parseTimestamp(v['last_active_at']);
                         final entryCount = _getEntryCount(provider, phone);
 
                         return DataRow(
@@ -243,13 +271,18 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
                                   CircleAvatar(
                                     radius: 14,
                                     backgroundColor:
-                                        AdminColors.teal.withOpacity(0.12),
+                                        (onDuty
+                                                ? AdminColors.success
+                                                : AdminColors.teal)
+                                            .withOpacity(0.12),
                                     child: Text(
                                       initial,
                                       style: GoogleFonts.inter(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,
-                                        color: AdminColors.teal,
+                                        color: onDuty
+                                            ? AdminColors.success
+                                            : AdminColors.teal,
                                       ),
                                     ),
                                   ),
@@ -266,17 +299,25 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
                               ),
                             ),
                             DataCell(
-                              Text(
-                                '${v['age'] ?? '—'}',
-                                style: GoogleFonts.inter(fontSize: 13),
+                              AdminBadge(
+                                label: onDuty ? 'On Gate' : 'Offline',
+                                color: onDuty
+                                    ? AdminColors.success
+                                    : AdminColors.textMuted,
+                                icon: onDuty
+                                    ? Icons.circle
+                                    : Icons.circle_outlined,
                               ),
                             ),
                             DataCell(
                               Text(
-                                '${v['gender'] ?? '—'}',
+                                formatAdminTime(lastActive),
                                 style: GoogleFonts.inter(
-                                  fontSize: 13,
+                                  fontSize: 12.5,
                                   color: AdminColors.textSecondary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                               ),
                             ),
@@ -301,16 +342,22 @@ class _AdminVolunteersPageState extends State<AdminVolunteersPage> {
                             ),
                             DataCell(
                               Text(
-                                '${v['email_address'] ?? '—'}',
+                                '${v['age'] ?? '—'}',
+                                style: GoogleFonts.inter(fontSize: 13),
+                              ),
+                            ),
+                            DataCell(
+                              Text(
+                                '${v['gender'] ?? '—'}',
                                 style: GoogleFonts.inter(
-                                  fontSize: 12.5,
+                                  fontSize: 13,
                                   color: AdminColors.textSecondary,
                                 ),
                               ),
                             ),
                             DataCell(
                               Text(
-                                '${v['address'] ?? '—'}',
+                                '${v['email_address'] ?? '—'}',
                                 style: GoogleFonts.inter(
                                   fontSize: 12.5,
                                   color: AdminColors.textSecondary,

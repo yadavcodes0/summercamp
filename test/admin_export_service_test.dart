@@ -44,6 +44,7 @@ void main() {
       'phone_number': '9999999999',
       'email_address': 'ragini@example.com',
       'address': 'Shalimar Bagh, Delhi',
+      'is_on_duty': true,
     },
   ];
 

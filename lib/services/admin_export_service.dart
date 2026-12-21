@@ -229,6 +229,7 @@ class AdminExportService {
       writeRow(['VOLUNTEERS / SEWADARS']);
       writeRow([
         'Full Name',
+        'Gate Status',
         'Age',
         'Gender',
         'Satsang Branch',
@@ -239,11 +240,13 @@ class AdminExportService {
       ]);
       for (final v in volunteers) {
         final phone = (v['phone_number'] ?? '').toString();
+        final onDuty = v['is_on_duty'] == true;
         final markedCount = phone.isEmpty
             ? 0
             : children.where((c) => c.markedByVolunteerPhone == phone).length;
         writeRow([
           v['full_name'] ?? '',
+          onDuty ? 'On Gate' : 'Offline',
           v['age'] ?? '',
           v['gender'] ?? '',
           v['branch_name'] ?? '',
@@ -626,7 +629,7 @@ class AdminExportService {
       _writeWorksheet(
         buf,
         'Volunteers',
-        colWidths: [155, 50, 70, 130, 105, 185, 185, 105],
+        colWidths: [155, 90, 50, 70, 130, 105, 185, 185, 105],
         rows: _buildVolunteersExcelRows(children, volunteers),
       );
     }
@@ -1038,14 +1041,16 @@ class AdminExportService {
     <span class="section-count">${volunteers.length} sewadars</span>
   </div>
   <table>
-    <tr><th>Full Name</th><th>Age</th><th>Gender</th><th>Satsang Branch</th><th>Phone</th><th>Email</th><th>Entries Marked</th></tr>''');
+    <tr><th>Full Name</th><th>Gate Status</th><th>Age</th><th>Gender</th><th>Satsang Branch</th><th>Phone</th><th>Email</th><th>Entries Marked</th></tr>''');
       for (final v in volunteers) {
         final phone = (v['phone_number'] ?? '').toString();
+        final onDuty = v['is_on_duty'] == true;
         final markedCount = phone.isEmpty
             ? 0
             : children.where((c) => c.markedByVolunteerPhone == phone).length;
         buf.writeln(
           '<tr><td><strong>${_xmlEscape((v['full_name'] ?? '').toString())}</strong></td>'
+          '<td><span class="status-pill ${onDuty ? 'status-entered' : 'status-awaiting'}">${onDuty ? 'On Gate' : 'Offline'}</span></td>'
           '<td class="mono">${_xmlEscape((v['age'] ?? '').toString())}</td>'
           '<td>${_xmlEscape((v['gender'] ?? '').toString())}</td>'
           '<td>${_xmlEscape((v['branch_name'] ?? '').toString())}</td>'
@@ -1165,6 +1170,7 @@ class AdminExportService {
         height: 26,
         cells: [
           _ExcelCell.header('Full Name'),
+          _ExcelCell.header('Gate Status'),
           _ExcelCell.header('Age'),
           _ExcelCell.header('Gender'),
           _ExcelCell.header('Satsang Branch'),
@@ -1178,6 +1184,7 @@ class AdminExportService {
         final v = volunteers[i];
         final alt = i.isOdd;
         final phone = (v['phone_number'] ?? '').toString();
+        final onDuty = v['is_on_duty'] == true;
         final markedCount = phone.isEmpty
             ? 0
             : children.where((c) => c.markedByVolunteerPhone == phone).length;
@@ -1186,6 +1193,10 @@ class AdminExportService {
           height: 22,
           cells: [
             _ExcelCell.text((v['full_name'] ?? '').toString(), alt: alt),
+            _ExcelCell.styled(
+              onDuty ? 'On Gate' : 'Offline',
+              styleId: onDuty ? 'StatusEntered' : 'StatusAwaiting',
+            ),
             ageVal is num
                 ? _ExcelCell.number(ageVal, alt: alt)
                 : _ExcelCell.text((ageVal ?? '').toString(), alt: alt),
@@ -1235,13 +1246,8 @@ class AdminExportService {
         )
         .length;
 
-    final activeVolunteerPhones = children
-        .where((c) => c.entryStatus)
-        .map((c) => c.markedByVolunteerPhone)
-        .whereType<String>()
-        .where((p) => p.isNotEmpty)
-        .toSet()
-        .length;
+    final activeGateSewadars =
+        volunteers.where((v) => v['is_on_duty'] == true).length;
 
     final kpis = [
       (label: 'Total Registered Children', value: '$total'),
@@ -1251,7 +1257,7 @@ class AdminExportService {
       (label: 'Average Age (yrs)', value: avgAge),
       (label: 'Registered Today', value: '$registeredToday'),
       (label: 'Total Volunteers / Sewadars', value: '${volunteers.length}'),
-      (label: 'Active Gate Sewadars', value: '$activeVolunteerPhones'),
+      (label: 'Active Gate Sewadars', value: '$activeGateSewadars'),
     ];
 
     final male = children.where((c) => c.gender == 'Male').length;

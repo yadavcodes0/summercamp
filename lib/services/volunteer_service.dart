@@ -21,6 +21,24 @@ class VolunteerService {
     _isLoggedIn = prefs.getBool(_keyIsLoggedIn) ?? false;
     _volunteerPhone = prefs.getString(_keyVolunteerPhone);
     _volunteerName = prefs.getString(_keyVolunteerName);
+
+    if (_isLoggedIn && _volunteerPhone != null && _volunteerPhone!.isNotEmpty) {
+      await _setDutyStatus(_volunteerPhone!, onDuty: true);
+    }
+  }
+
+  Future<void> _setDutyStatus(String phone, {required bool onDuty}) async {
+    try {
+      await _client
+          .from('volunteers')
+          .update({
+            'is_on_duty': onDuty,
+            'last_active_at': DateTime.now().toIso8601String(),
+          })
+          .eq('phone_number', phone);
+    } catch (_) {
+      // Best-effort presence update; never block login/logout.
+    }
   }
 
   Future<bool> registerVolunteer({
@@ -86,6 +104,7 @@ class VolunteerService {
         _isLoggedIn = true;
         _volunteerPhone = phone;
         _volunteerName = name;
+        await _setDutyStatus(phone, onDuty: true);
         return true;
       }
       return false;
@@ -95,6 +114,10 @@ class VolunteerService {
   }
 
   Future<void> logout() async {
+    final phone = _volunteerPhone;
+    if (phone != null && phone.isNotEmpty) {
+      await _setDutyStatus(phone, onDuty: false);
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keyIsLoggedIn);
     await prefs.remove(_keyVolunteerPhone);

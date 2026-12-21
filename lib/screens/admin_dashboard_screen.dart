@@ -185,6 +185,30 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Ticker
                                               name,
                                               style: GoogleFonts.splineSans(fontSize: 32, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A), letterSpacing: -0.5),
                                             ),
+                                            const SizedBox(height: 12),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFF2E7D32).withValues(alpha: 0.12),
+                                                borderRadius: BorderRadius.circular(20),
+                                                border: Border.all(color: const Color(0xFF2E7D32).withValues(alpha: 0.25)),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Container(
+                                                    width: 8,
+                                                    height: 8,
+                                                    decoration: const BoxDecoration(color: Color(0xFF2E7D32), shape: BoxShape.circle),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    'On Gate Duty',
+                                                    style: GoogleFonts.splineSans(fontSize: 12, fontWeight: FontWeight.w700, color: const Color(0xFF2E7D32)),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
 
                                           ],
                                         ),

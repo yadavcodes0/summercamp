@@ -69,12 +69,8 @@ class _AdminOverviewPageState extends State<AdminOverviewPage> {
     final completionRate = totalReg > 0 ? entriesDone / totalReg : 0.0;
     final completionPct = (completionRate * 100).toStringAsFixed(1);
 
-    final activeVolunteerPhones = provider.enteredChildren
-        .map((c) => c.markedByVolunteerPhone)
-        .whereType<String>()
-        .where((p) => p.isNotEmpty)
-        .toSet()
-        .length;
+    final onGateVolunteers =
+        provider.volunteers.where((v) => v['is_on_duty'] == true).length;
 
     final filteredEntries = _entrySearch.trim().isEmpty
         ? provider.enteredChildren
@@ -193,7 +189,7 @@ class _AdminOverviewPageState extends State<AdminOverviewPage> {
               AdminKpiCard(
                 title: 'Sewadal / Volunteers',
                 value: '$totalVolunteers',
-                caption: '$activeVolunteerPhones serving at gate',
+                caption: '$onGateVolunteers serving at gate',
                 icon: Icons.volunteer_activism_rounded,
                 color: AdminColors.teal,
               ),

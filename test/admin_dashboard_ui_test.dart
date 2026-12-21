@@ -69,6 +69,8 @@ void main() {
           'phone_number': '9999999999',
           'email_address': 'ragini@example.com',
           'address': 'Shalimar Bagh, Delhi',
+          'is_on_duty': true,
+          'last_active_at': DateTime(2026, 12, 25, 11, 15).toIso8601String(),
         },
       ],
     );
@@ -96,6 +98,7 @@ void main() {
     await tester.pump();
     expect(find.text('Registered Volunteers'), findsOneWidget);
     expect(find.text('Ragini Chhabra'), findsOneWidget);
+    expect(find.text('On Gate'), findsOneWidget);
     expect(find.text('ragini@example.com'), findsOneWidget);
 
     // Switch to Analytics tab

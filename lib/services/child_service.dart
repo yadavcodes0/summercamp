@@ -111,6 +111,18 @@ class ChildService {
         .select()
         .single();
 
+    if (volunteerPhone.isNotEmpty) {
+      try {
+        await _client
+            .from('volunteers')
+            .update({
+              'is_on_duty': true,
+              'last_active_at': now,
+            })
+            .eq('phone_number', volunteerPhone);
+      } catch (_) {}
+    }
+
     return ChildModel.fromJson(response);
   }
 

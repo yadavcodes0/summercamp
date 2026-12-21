@@ -5,6 +5,7 @@ import 'package:summer_camp/providers/admin_dashboard_provider.dart';
 import 'package:summer_camp/screens/admin/admin_analytics_page.dart';
 import 'package:summer_camp/screens/admin/admin_children_page.dart';
 import 'package:summer_camp/screens/admin/admin_overview_page.dart';
+import 'package:summer_camp/screens/admin/admin_reports_page.dart';
 import 'package:summer_camp/screens/admin/admin_volunteers_page.dart';
 import 'package:summer_camp/screens/admin/admin_widgets.dart';
 
@@ -24,6 +25,7 @@ class _AdminLayoutState extends State<AdminLayout> {
     AdminChildrenPage(),
     AdminVolunteersPage(),
     AdminAnalyticsPage(),
+    AdminReportsPage(),
   ];
 
   static const _menuItems = [
@@ -46,6 +48,11 @@ class _AdminLayoutState extends State<AdminLayout> {
       icon: Icons.insights_rounded,
       label: 'Analytics',
       subtitle: 'Age groups, Satsang branches & registration trends',
+    ),
+    _MenuItem(
+      icon: Icons.assessment_rounded,
+      label: 'Reports',
+      subtitle: 'Select data, print & export Excel / CSV reports',
     ),
   ];
 

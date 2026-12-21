@@ -83,6 +83,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Aarav Sharma'), findsOneWidget);
+    expect(find.text('Export Report'), findsNothing);
 
     // Switch to Children tab
     await tester.tap(find.text('Children'));
@@ -106,6 +107,23 @@ void main() {
       find.text('Satsang Branch Registrations vs Check-Ins'),
       findsOneWidget,
     );
+
+    // Switch to Reports tab (below Analytics in sidebar)
+    final analyticsNav = find.text('Analytics').first;
+    final reportsNav = find.text('Reports');
+    expect(reportsNav, findsOneWidget);
+    expect(
+      tester.getTopLeft(reportsNav).dy,
+      greaterThan(tester.getTopLeft(analyticsNav).dy),
+    );
+
+    await tester.tap(reportsNav);
+    await tester.pump();
+    expect(find.text('Generate & Print Custom Report'), findsOneWidget);
+    expect(find.text('Print Report'), findsOneWidget);
+    expect(find.text('Export Excel (.xls)'), findsOneWidget);
+    expect(find.text('Export CSV (.csv)'), findsOneWidget);
+    expect(find.text('Select Data to Include'), findsOneWidget);
   });
 
   testWidgets('AdminLayout collapses sidebar to drawer on narrow viewports', (

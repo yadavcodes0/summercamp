@@ -5,7 +5,7 @@ import 'package:summer_camp/config/workshop_constants.dart';
 import 'package:summer_camp/models/child_model.dart';
 import 'package:summer_camp/providers/admin_dashboard_provider.dart';
 import 'package:summer_camp/screens/admin/admin_widgets.dart';
-import 'package:summer_camp/services/file_saver.dart';
+import 'package:summer_camp/services/admin_export_service.dart';
 
 class AdminChildrenPage extends StatefulWidget {
   const AdminChildrenPage({super.key});
@@ -44,36 +44,8 @@ class _AdminChildrenPageState extends State<AdminChildrenPage> {
     }).toList();
   }
 
-  String _csvCell(Object? value) {
-    final text = (value ?? '').toString();
-    if (text.contains(',') || text.contains('"') || text.contains('\n')) {
-      return '"${text.replaceAll('"', '""')}"';
-    }
-    return text;
-  }
-
   void _exportCsv(List<ChildModel> data) {
-    final header =
-        'Child Name,Age,Gender,Branch,Workshop ID,Parent,Phone,Address,Entry Status,Entry Time,Marked By\n';
-    final rows = data
-        .map((c) {
-          return [
-            _csvCell(c.childName),
-            _csvCell(c.age),
-            _csvCell(c.gender ?? ''),
-            _csvCell(c.branchName ?? ''),
-            _csvCell(c.childId),
-            _csvCell(c.parentName),
-            _csvCell(c.phone),
-            _csvCell(c.address),
-            _csvCell(c.entryStatus ? 'Entered' : 'Not Entered'),
-            _csvCell(c.entryTime?.toIso8601String() ?? ''),
-            _csvCell(c.markedByVolunteerName ?? ''),
-          ].join(',');
-        })
-        .join('\n');
-
-    FileSaver.saveFile('children_data.csv', header + rows);
+    AdminExportService.exportChildrenCsv(data);
   }
 
   @override
